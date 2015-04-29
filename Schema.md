@@ -2,36 +2,36 @@
 
 The principle kind of data held in a XAFS Data Library is XAFS Spectra.  Additionally, several other kinds of data can be useful to include, such as for sample preparation, measurement conditions, and so on.  Of course, a key feature of a multi-spectral database is to be able to combine several spectra into a _Suite_ of Spectra, and also to identify the people adding data to a  library.  Thus the XAFS Data Library contains the following main tables:
 
-|Table Name |Description |
-|-----------|------------|
-|spectra |main XAS spectra, pointers to other tables |
-|sample |Samples |
-|crystal_structure |Crystal structures |
-|person |People |
-|citation |Literature or Other Citations |
-|format |Data Formats |
-|suite |Spectra Suites |
-|facility |Facilities |
-|beamline |Beamlines |
-|monochromator |Monochromators |
-|mode |Modes of Data Collection |
-|ligand |Ligands |
-|element |names of Elements |
-|edge |names of x-ray Edges |
-|energy_units |units for energies stored for a spectra|
-| info |General Information, version etc|
+|Table Name        |Description                                |
+|------------------|-------------------------------------------|
+|spectra           |main XAS spectra, pointers to other tables |
+|sample            |Samples                                    |
+|crystal_structure |Crystal structures                         |
+|person            |People                                     |
+|citation          |Literature or Other Citations              |
+|format            |Data Formats                               |
+|suite             |Spectra Suites                             |
+|facility          |Facilities                                 |
+|beamline          |Beamlines                                  |
+|monochromator     |Monochromators                             |
+|mode              |Modes of Data Collection                   |
+|ligand            |Ligands                                    |
+|element           |names of Elements                          |
+|edge              |names of x-ray Edges                       |
+|energy_units      |units for energies stored for a spectra    |
+| info             |General Information, version etc           |
 
 While some of these tables (spectra, sample) are fairly complex, many of the tables are really quite simple, holding a few pieces of information.
 
-In addition there are a few [Join Tables](http://en.wikipedia.org/wiki/Junction_table) to tie together information and allow _Many-to-One_ and _Many-to-Many'_ relations. These tables include
+In addition there are a few [Join Tables](http://en.wikipedia.org/wiki/Junction_table) to tie together information and allow _Many-to-One_ and _Many-to-Many_ relations. These tables include
 
-|Table Name |Description |
-|-----------|------------|
-|spectra_mode |mode(s) used for a particular spectra |
+|Table Name     |Description                               |
+|---------------|------------------------------------------|
+|spectra_mode   |mode(s) used for a particular spectra     |
 |spectra_ligand |ligand(s) present in a particular spectra |
-|spectra_suite |spectra contained in a suite |
-|spectra_rating |People's comments and scores for Spectra |
-|suite_rating |People's comments and scores for Suites |
+|spectra_suite  |spectra contained in a suite              |
+|spectra_rating |People's comments and scores for Spectra  |
+|suite_rating   |People's comments and scores for Suites   |
 
 
 A key feature of this layout is that a _Suite_ is very light-weight, simply comprising lists of spectra.  Multiple suites can contain an individual spectra, and a particular spectra can be contained in multiple suites without repeated data.
@@ -108,7 +108,7 @@ Next, the table contains ancillary information (you may ask why some of these ar
 | reference_used     | Boolean (0=False, 1=True) of whether a Reference was used |
 | file_link          | link to external file                                     |
 
-Here, **reference_used*** means whether data was also measured in the reference channel for additional energy calibration .  If 1 (True), the reference sample must be given. The **file_link* entry would be the file and path name for an external file.  This must be relative to the directory containing database file itself, and cannot be an absolute path.   It may be possible to include URLs, ....
+Here, **reference_used*** means whether data was also measured in the reference channel for additional energy calibration .  If 1 (True), the reference sample must be given. The **file_link** entry would be the file and path name for an external file.  This must be relative to the directory containing database file itself, and cannot be an absolute path.   It may be possible to include URLs, ....
 
 Finally, we have the information for internally stored data arrays themselves
 
@@ -128,7 +128,7 @@ Finally, we have the information for internally stored data arrays themselves
 |  notes_i0          | notes on dat_i0                                              |     |
 |  notes_itrans      | notes on dat_itrans                                          |     |
 |  notes_iemit       | notes on dat_iemit                                           |     |
-|  notes_irefer      | notes on dat_irefer                                          ||     ||
+|  notes_irefer      | notes on dat_irefer                                          |     |
 
 
 The __data_*****__ entries will be JSON encoded strings of the array data.  The calculations will be covered in more detail below.  Note that the **spectra_mode** table below will be used to determine in which modes the data is recorded.
@@ -168,8 +168,8 @@ and will typically be initialized to have these entries:
 |-------------------|------|
 | eV       | electron Volts|
 | keV      | kilo-electron Volts|
-| degrees  | angle in degrees for a Bragg monochromator. Need mono dspacing!!|
-| step     | angular steps for a Bragg monochromator. Need mono dspacing and steps_per_degree!!|
+| degrees  | angle in degrees for a Bragg monochromator. Need mono d-spacing!!|
+| step     | angular steps for a Bragg monochromator. Need mono d-spacing and steps_per_degree!!|
 
 more entries can be added as needed.  
 
