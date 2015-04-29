@@ -159,15 +159,64 @@ create table spectra (
 We'll discuss the table entries more by grouping several of them together.
 First, Each entry in the spectra table contains links to many other tables.
 
-|spectra Column Name |Description |
-|---------------------|------------|
-| energy_units_id | index of energy_units table |
-| person_id  | index of person table for person donating spectra|
-| edge_id    | index of edge table for X-ray Edge|
-| element_z | index of element table for absorbing element|
-| sample_id  | index of sample table, describing the sample|
-| reference_id  | index of sample table, describing the reference sample|
-| beamline_id | index of the beamline where data was collected|
-| monochromator_id | index of the monochromator table for mono used|
-| format_id   | index of the format table for data format used|
-| citation_id | index of the citation  table for literature citation|
+|spectra Column Name |Description                                             |
+|--------------------|--------------------------------------------------------|
+| energy_units_id    | index of energy_units table                            |
+| person_id          | index of person table for person donating spectra      |
+| edge_id            | index of edge table for X-ray Edge                     |
+| element_z          | index of element table for absorbing element           |
+| sample_id          | index of sample table, describing the sample           |
+| reference_id       | index of sample table, describing the reference sample |
+| beamline_id        | index of the beamline where data was collected         |
+| monochromator_id   | index of the monochromator table for mono used         |
+| format_id          | index of the format table for data format used         |
+| citation_id        | index of the citation  table for literature citation   |
+
+
+Next, the table contains ancillary information (you may ask why some of these are explicit while others are allowed to be put in the **attributes** field).
+
+|spectra Column Name |Description                                                |
+|--------------------|-----------------------------------------------------------|
+| notes              |  any notes on data                                        |
+| attributes         |  JSON-encoded hash table of extra attributes              |
+| temperature        |  Sample temperature during measurement                    |
+| submission_date    | date of submission                                        |
+| reference_used     | Boolean (0=False, 1=True) of whether a Reference was used |
+| file_link          | link to external file                                     |
+
+Here, **reference_used*** means whether data was also measured in the reference channel for additional energy calibration .  If 1 (True), the reference sample must be given. The **file_link* entry would be the file and path name for an external file.  This must be relative to the directory containing database file itself, and cannot be an absolute path.   It may be possible to include URLs, ....
+
+Finally, we have the information for internally stored data arrays themselves
+
+|spectra Column Name |Description                                               | Default |
+|--------------------|--------------------------------------------------------------|-----|
+|  data_energy       | JSON data for energy                                         | --  |
+|  data_i0           | JSON data for I_0  (Monitor)                                 | 1.0 |
+|  data_itrans       | JSON data for I_transmission (I_1)                           | 1.0 |
+|  data_iemit        | JSON data for I_emisssion (fluorescence, electron yield)     | 1.0 |
+|  data_irefer       | JSON data for I_trans for reference channel                  | 1.0 |
+|  data_dtime_corr   | JSON data for Multiplicative Deadtime Correction for I_emit  | 1.0 |
+|  calc_mu_trans     | calculation for mu_transmission           | -log(dat_itrans/dat_i0)|
+|  calc_mu_emit      | calculation for mu_emission  |  dat_iemit * dat_dtime_corr / dat_i0|
+|  calc_mu_refer     | calculation for mu_reference | -log(dat_irefer/dat_itrans)         |
+|  calc_energy_ev    | calculation to convert energy to eV                          | None|
+|  notes_energy      | notes on energy                                              |     |
+|  notes_i0          | notes on dat_i0                                              |     |
+|  notes_itrans      | notes on dat_itrans                                          |     |
+|  notes_iemit       | notes on dat_iemit                                           |     |
+|  notes_irefer      | notes on dat_irefer                                          ||     ||
+
+
+The '''data_*****''' entries will be JSON encoded strings of the array
+data.  The calculations will be covered in more detail below.  Note that
+the '''''spectra_mode''''' table below will be used to determine in which
+modes the data is recorded.
+
+#### Data Storage
+
+As alluded to above, the __data_*****__ will be stored as JSON-encoded strings.
+
+#### Encoding Calculations
+
+The calculations of mu in the various modes (transmission, fluorescence) are generally well defined, but it is possible to override them by explicitly documenting the expression used to calculate mu.  Note that this expression should **not** be expected to be fully and correctly evaluated by the database -- it is meant for human reading.
+
