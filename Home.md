@@ -14,6 +14,9 @@ The aim here is to create a way to store multiple XAFS spectra in a manner that 
 dedicated applications and embedded into existing data processing software with minimal effort.
 This will also alleviate many of the problems associated with the current databases.
 
+* [Motivation](Motivation)
+* [Implementation Overview](Overview)
+* [Tables and Database Schema](Schema)
 
 ***
 
