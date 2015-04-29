@@ -68,3 +68,106 @@ This is considerably easier and lighter weight than using XML to encode array da
 
 In addition to encoding numerical arrays, JSON can also encode an [associative array](http://en.wikipedia.org/wiki/Associative_array) (also known as a _Hash Table_, _Dictionary_, _Record_, or _Key/Value List_.  This can be a very useful construct for storing attribute information.  It might be tempting to use such Associative Arrays for many pieces of data inside the database, this would prevent those data from being used in SQL SELECT and other statements: such data would not be available for making relations.  But, as Associative Arrays can so useful and extensible, several of the tables in the database include a **attributes** column that is always stored as text.  This data will be expected to hold a JSON-encoded Associative Array that may be useful to complement the corresponding **notes** column.  This data cannot be used directly in searching the database, but may be useful to particular applications.
 
+### Other Challenges When Using SQLite
+
+While robust, powerful and compliant with SQL standards, SQLite does not always provide as rich set of Data Types as some SQL relational databases.  In particular for the design here, SQLite does not support Boolean values or Enum fields.  Integer Values are used in place of Boolean Values. Enum values (which may have been used to encode Elements, Collection Modes, etc) are implemented as indexes into foreign tables, and JOINs must be used to relate the data in the tables.
+
+***
+
+## Tables and Database Schema
+
+The principle kind of data held in a XAFS Data Library is XAFS Spectra.  Additionally, several other kinds of data can be useful to include, such as for sample preparation, measurement conditions, and so on.  Of course, a key feature of a multi-spectral database is to be able to combine several spectra into a _Suite_ of Spectra, and also to identify the people adding data to a  library.  Thus the XAFS Data Library contains the following main tables:
+
+|Table Name |Description |
+|-----------|------------|
+|spectra |main XAS spectra, pointers to other tables |
+|sample |Samples |
+|crystal_structure |Crystal structures |
+|person |People |
+|citation |Literature or Other Citations |
+|format |Data Formats |
+|suite |Spectra Suites |
+|facility |Facilities |
+|beamline |Beamlines |
+|monochromator |Monochromators |
+|mode |Modes of Data Collection |
+|ligand |Ligands |
+|element |names of Elements |
+|edge |names of x-ray Edges |
+|energy_units |units for energies stored for a spectra|
+| info |General Information, version etc|
+
+While some of these tables (spectra, sample) are fairly complex, many of the tables are really quite simple, holding a few pieces of information.
+
+In addition there are a few [Join Tables](http://en.wikipedia.org/wiki/Junction_table) to tie together information and allow _Many-to-One_ and _Many-to-Many'_ relations. These tables include
+
+|Table Name |Description |
+|-----------|------------|
+|spectra_mode |mode(s) used for a particular spectra |
+|spectra_ligand |ligand(s) present in a particular spectra |
+|spectra_suite |spectra contained in a suite |
+|spectra_rating |People's comments and scores for Spectra |
+|suite_rating |People's comments and scores for Suites |
+
+
+A key feature of this layout is that a _Suite_ is very light-weight, simply comprising lists of spectra.  Multiple suites can contain an individual spectra, and a particular spectra can be contained in multiple suites without repeated data.
+
+The tables are described in more detail below.  While many are straightforward, a few tables may need further explanation.
+
+### Spectra Table
+
+This is the principle table for the entire database, and needs extensive discussion.  Several of the thorniest issues have to be dealt with in this table, making this likely to be the place where most attention and discussion should probably be focused.
+
+```sql
+--
+create table spectra (
+	id integer primary key
+	name text not null, 
+	notes text, 
+	attributes text, 
+	file_link text, 
+	data_energy text, 
+	data_i0 text default '[1.0]', 
+	data_itrans text default '[1.0]', 
+	data_iemit text default '[1.0]', 
+	data_irefer text default '[1.0]', 
+	data_dtime_corr text default '[1.0]', 
+	calc_mu_trans text default '-log(itrans/i0)', 
+	calc_mu_emit text default '(iemit*dtime_corr/i0)', 
+	calc_mu_refer text default '-log(irefer/itrans)', 
+	notes_i0 text, 
+	notes_itrans text, 
+	notes_iemit text, 
+	notes_irefer text, 
+	temperature text, 
+	submission_date datetime, 
+	collection_date datetime, 
+	reference_used integer, 
+	energy_units_id   -- > energy_units table
+	monochromator_id  -- > monochromator table
+	person_id         -- > person table
+	edge_id           -- > edge table
+	element_z         -- > element table
+	sample_id         -- > sample table
+	beamline_id       -- > beamline table
+	format_id         -- > format table
+	citation_id       -- > citatione table
+	reference_id      -- > sample table (for sample used as reference
+);
+```
+
+We'll discuss the table entries more by grouping several of them together.
+First, Each entry in the spectra table contains links to many other tables.
+
+|spectra Column Name |Description |
+|---------------------|------------|
+| energy_units_id | index of energy_units table |
+| person_id  | index of person table for person donating spectra|
+| edge_id    | index of edge table for X-ray Edge|
+| element_z | index of element table for absorbing element|
+| sample_id  | index of sample table, describing the sample|
+| reference_id  | index of sample table, describing the reference sample|
+| beamline_id | index of the beamline where data was collected|
+| monochromator_id | index of the monochromator table for mono used|
+| format_id   | index of the format table for data format used|
+| citation_id | index of the citation  table for literature citation|
